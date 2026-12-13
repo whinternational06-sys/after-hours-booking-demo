@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After-Hours Missed-Lead & Instant Booking System — Demo</title>
+<style>
+:root{--ink:#2b2622;--muted:#7a6f66;--sand:#f7f1ea;--card:#fffdfa;--line:#e8dccf;--gold:#b08a57;--gold-d:#8f6d3d;--sage:#6f8a78;--rose:#c9856f;--ok:#4f8a68;--warn:#c58a2b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#f7f1ea 0%,#efe4d6 100%);min-height:100vh}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 10px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.brand small{display:block;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-d);font-size:.72rem;margin-bottom:4px}
+.brand h1{font-size:1.9rem}
+.badge{background:#2b2622;color:#f7f1ea;border-radius:999px;padding:7px 14px;font-size:.8rem}
+.badge b{color:#e9c88f}
+.note{max-width:1180px;margin:0 auto;padding:0 20px 8px;color:var(--muted);font-size:.9rem}
+.tabs{display:none;max-width:1180px;margin:8px auto 0;padding:0 20px;gap:8px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{max-width:1180px;margin:10px auto 0;padding:0 20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(80,55,30,.08);overflow:hidden;display:flex;flex-direction:column}
+.panel>header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel>header h2{font-size:1.1rem}
+.tag{font-size:.72rem;padding:4px 10px;border-radius:999px;background:#f1e7da;color:var(--gold-d);font-weight:600}
+.tag.closed{background:#f6dcd3;color:#a8513c}
+.pad{padding:20px}
+label.l{display:block;font-weight:600;font-size:.85rem;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:.9rem;color:var(--ink)}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--gold);color:#fff;border-color:var(--gold)}
+textarea,input[type=text],input[type=tel],input[type=email]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid #e3cfae;border-color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:#b4412c;font-size:.82rem;margin-top:8px;min-height:1.1em}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer;font-size:.95rem}
+.btn:hover{background:#000}.btn.gold{background:var(--gold)}.btn.gold:hover{background:var(--gold-d)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.bubble{max-width:88%;padding:11px 14px;border-radius:16px;font-size:.93rem;line-height:1.4}
+.bubble.bot{background:#f3ece2;border-bottom-left-radius:4px;align-self:flex-start}
+.bubble.me{background:var(--ink);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.slot{border:1.5px dashed var(--gold);background:#fbf4e8;border-radius:14px;padding:14px;margin-top:6px}
+.slot b{font-size:1.05rem}.slot small{color:var(--muted);display:block;margin-top:4px}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:#b9ab98;animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.feed{display:flex;flex-direction:column;gap:12px}
+.empty{color:var(--muted);text-align:center;padding:36px 16px;border:1.5px dashed var(--line);border-radius:16px;font-size:.92rem}
+.lead{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lead h3{font-size:1.02rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pill{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#fbefd5;color:var(--warn)}
+.pill.ok{background:#dcefe3;color:var(--ok)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:.88rem;margin-top:10px}
+.kv span:nth-child(odd){color:var(--muted)}
+.log{margin:12px 0 0;padding:0;list-style:none;border-left:2px solid var(--line)}
+.log li{position:relative;padding:5px 0 5px 16px;font-size:.86rem}
+.log li:before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--sage);border:2px solid #fff}
+.log li.new:before{background:var(--gold)}
+.log time{color:var(--muted);font-size:.78rem;margin-right:6px}
+.msgbox{background:#f7f1ea;border-radius:12px;padding:10px 12px;font-size:.84rem;margin-top:8px;color:#4d443d;white-space:pre-wrap}
+.cta{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.how{margin:0 20px 20px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fbf8f3;font-size:.86rem;line-height:1.5}
+.how h3{font-size:.95rem;margin-bottom:6px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.flow span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-weight:600;font-size:.8rem}
+.flow em{color:var(--gold-d);font-style:normal}
+.foot{max-width:1180px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:.8rem}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.tabs{display:flex}.panel.hide{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><small>After-Hours Missed-Lead &amp; Instant Booking System</small><h1 id="clinicName">Your Med Spa</h1></div>
+  <div class="badge">Demo clock: <b id="clock">9:15 PM</b> · <span id="openState">Closed</span></div>
+</div>
+<p class="note">Try it: play a client browsing at 9:15&nbsp;PM, then watch the front-desk feed update live. This is a simulation: no real texts, emails or calendar entries are sent.</p>
+<div class="tabs" id="tabs"><button class="on" data-t="cust">Client view</button><button data-t="owner">Front-desk feed</button></div>
+
+<div class="grid">
+  <section class="panel" id="p-cust" aria-label="Customer after-hours widget">
+    <header><h2>1 · Client's view (after hours)</h2><span class="tag closed">We're closed — but we reply instantly</span></header>
+    <div class="pad" id="custBody">
+      <div class="chat"><div class="bubble bot" id="greet"></div></div>
+      <form id="f" novalidate>
+        <label class="l">What are you interested in?</label>
+        <div class="chips" id="treat" role="group" aria-label="Treatment">
+          <button type="button" class="chip" aria-pressed="false">Facial</button>
+          <button type="button" class="chip" aria-pressed="false">Botox / Injectables</button>
+          <button type="button" class="chip" aria-pressed="false">Laser Hair Removal</button>
+          <button type="button" class="chip" aria-pressed="false">Hydrafacial</button>
+          <button type="button" class="chip" aria-pressed="false">Hair / Color</button>
+        </div>
+        <label class="l" for="q">Quick question (optional)</label>
+        <textarea id="q" placeholder="e.g. How long does it last? Is there downtime? I'm a first-timer."></textarea>
+        <label class="l">Best time for a visit</label>
+        <div class="chips" id="win" role="group" aria-label="Preferred time">
+          <button type="button" class="chip" aria-pressed="false">Morning (9–12)</button>
+          <button type="button" class="chip" aria-pressed="false">Afternoon (12–4)</button>
+          <button type="button" class="chip" aria-pressed="false">After work (4–7)</button>
+        </div>
+        <label class="l">Your details</label>
+        <div class="row2"><input type="text" id="name" placeholder="Full name" autocomplete="name"><input type="tel" id="phone" placeholder="Mobile (555) 123-4567" autocomplete="tel"></div>
+        <div style="margin-top:10px"><input type="email" id="email" placeholder="Email" autocomplete="email"></div>
+        <div class="err" id="err" role="alert"></div>
+        <div class="actions"><button class="btn gold" type="submit" id="go">Request my spot</button><button class="btn ghost" type="button" id="fill">Fill sample client</button></div>
+      </form>
+      <div id="reply" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-owner" aria-label="Owner front desk live feed">
+    <header><h2>2 · Front-desk live feed</h2><span class="tag" id="count">0 new leads</span></header>
+    <div class="pad"><div class="feed" id="feed"><div class="empty" id="empty">Waiting for a lead… Submit the client form and it appears here instantly.</div></div></div>
+    <div class="how">
+      <h3>How it connects</h3>
+      <div class="flow"><span>Website widget</span><em>→</em><span>n8n / Make</span><em>→</em><span>HubSpot / GoHighLevel (lead + tag)</span><em>→</em><span>Google Calendar (hold)</span><em>→</em><span>SMS + email reply</span></div>
+      Built on the tools the clinic already uses: the form posts to an n8n or Make scenario, which creates the contact in HubSpot or GoHighLevel, tags it <b>after-hours-lead</b>, places a tentative hold in Google Calendar, and sends the instant text and email. In the morning the front desk sees one list and confirms with one click.
+    </div>
+  </section>
+</div>
+<div class="foot">Demo only. Replies and slots shown here are simulated; a live setup follows your clinic's own services, hours and wording. Add <code>?clinic=Your+Business+Name</code> to the link to personalize it.</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var raw=new URLSearchParams(location.search).get("clinic")||"";
+  var clinic=raw.replace(/[<>]/g,"").trim().slice(0,60)||"Your Med Spa";
+  $("#clinicName").textContent=clinic; document.title=clinic+" — After-Hours Lead Demo";
+  $("#greet").textContent="Hi! "+clinic+" is closed right now, but I can get you a spot and answer your question. It takes about a minute.";
+  var state={treat:"",win:"",n:0};
+  function chipGroup(id,key){
+    var g=$(id);
+    g.addEventListener("click",function(e){var b=e.target.closest(".chip"); if(!b)return;
+      [].forEach.call(g.children,function(c){c.setAttribute("aria-pressed","false")});
+      b.setAttribute("aria-pressed","true"); state[key]=b.textContent;});
+  }
+  chipGroup("#treat","treat"); chipGroup("#win","win");
+  // tabs for small screens
+  var tabs=$("#tabs");
+  function showTab(t){ $("#p-cust").classList.toggle("hide",t!=="cust"); $("#p-owner").classList.toggle("hide",t!=="owner");
+    [].forEach.call(tabs.children,function(b){b.classList.toggle("on",b.dataset.t===t)}); }
+  tabs.addEventListener("click",function(e){var b=e.target.closest("button"); if(b)showTab(b.dataset.t)});
+  if(window.matchMedia("(max-width:900px)").matches) showTab("cust");
+  // demo clock
+  var now=new Date(); var clockEl=$("#clock");
+  function tick(){var d=new Date(); var m=15+Math.floor((d-now)/60000); var mm=("0"+(m%60)).slice(-2); var h=9+Math.floor(m/60);
+    clockEl.textContent=(h>12?h-12:h)+":"+mm+" PM"; }
+  tick(); setInterval(tick,30000); $("#openState").textContent="Closed";
+  function pad(n){return n<10?"0"+n:""+n}
+  function stamp(offset){var d=new Date(now.getTime()); var m=15+Math.floor((Date.now()-now.getTime())/60000)+(offset||0);var h=9+Math.floor(m/60);return (h>12?h-12:h)+":"+pad(m%60)+" PM";}
+  function nextSlot(win){
+    var d=new Date(); d.setDate(d.getDate()+1); if(d.getDay()===0)d.setDate(d.getDate()+1);
+    var times={"Morning (9–12)":"10:30 AM","Afternoon (12–4)":"1:30 PM","After work (4–7)":"5:15 PM"};
+    var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var mos=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return {when:days[d.getDay()]+", "+mos[d.getMonth()]+" "+d.getDate(),time:times[win]||"10:30 AM"};
+  }
+  function answer(q,treat){
+    var s=(q||"").toLowerCase();
+    if(!s.trim()) return "Thanks for reaching out about "+treat+". The team will go over everything at your visit.";
+    if(/price|cost|how much|\$/.test(s)) return "Great question — pricing depends on your goals and treatment plan, so the team will give you an exact quote at your visit. No surprises.";
+    if(/downtime|recover|heal|swell|bruis/.test(s)) return "Good one to ask. Recovery varies by person and treatment, so your provider will explain what to expect for you at your consultation.";
+    if(/first|new|never|nervous/.test(s)) return "First-timers are very welcome. Your provider will walk you through each step before anything begins.";
+    if(/last|long|how often/.test(s)) return "Results and timing vary by person. Your provider will map out a plan that fits you.";
+    return "Thanks for the question — I've passed it to the team, and they'll answer personally when the front desk opens.";
+  }
+  function addLead(L){
+    state.n++; $("#count").textContent=state.n+" new lead"+(state.n>1?"s":"");
+    var e=$("#empty"); if(e) e.remove();
+    var card=document.createElement("div"); card.className="lead";
+    function el(tag,cls,txt){var x=document.createElement(tag); if(cls)x.className=cls; if(txt!=null)x.textContent=txt; return x;}
+    var h=el("h3"); h.appendChild(el("span",null,L.name+" · "+L.treat)); var pill=el("span","pill","Needs confirm"); h.appendChild(pill); card.appendChild(h);
+    var kv=el("div","kv");
+    [["Phone",L.phone],["Email",L.email],["Question",L.q||"—"],["Preferred",L.win],["Tentative slot",L.slot.when+" at "+L.slot.time],["CRM tag","after-hours-lead · "+L.treat],["Source","Website widget · "+stamp()]].forEach(function(p){kv.appendChild(el("span",null,p[0]));kv.appendChild(el("span",null,p[1]));});
+    card.appendChild(kv);
+    var log=el("ul","log"); card.appendChild(log);
+    function add(t,txt,isNew){var li=el("li",isNew?"new":""); var tm=el("time",null,t); li.appendChild(tm); li.appendChild(document.createTextNode(txt)); log.appendChild(li);}
+    add(stamp(),"Lead captured from website widget",true);
+    var msg="Hi "+L.name.split(" ")[0]+", this is "+clinic+". We got your request for "+L.treat+". Your tentative spot: "+L.slot.when+" at "+L.slot.time+". We'll confirm first thing in the morning. Reply STOP to opt out.";
+    setTimeout(function(){add(stamp(),"Instant SMS reply sent to "+L.phone,true); var b=el("div","msgbox",msg); card.insertBefore(b,log);},500);
+    setTimeout(function(){add(stamp(),"Confirmation email sent to "+L.email,true);},1000);
+    setTimeout(function(){add(stamp(),"Tagged in CRM (HubSpot / GoHighLevel): after-hours-lead",true);},1500);
+    setTimeout(function(){add(stamp(),"Tentative hold placed in Google Calendar: "+L.slot.when+" "+L.slot.time,true);
+      var cta=el("div","cta"); var ok=el("button","btn gold","Confirm "+L.slot.time+" (1 click)"); var call=el("button","btn ghost","Call back first");
+      ok.type="button";call.type="button";
+      ok.addEventListener("click",function(){pill.textContent="Confirmed";pill.className="pill ok";add("Next morning, 8:30 AM","Front desk confirmed — confirmation text sent to "+L.name.split(" ")[0],true);cta.remove();});
+      call.addEventListener("click",function(){pill.textContent="Callback queued";pill.className="pill";add("Next morning, 8:30 AM","Callback task created for the front desk",true);cta.remove();});
+      cta.appendChild(ok);cta.appendChild(call);card.appendChild(cta);},2000);
+    $("#feed").insertBefore(card,$("#feed").firstChild);
+  }
+  $("#fill").addEventListener("click",function(){
+    $("#name").value="Jessica Miller";$("#phone").value="(555) 123-4567";$("#email").value="jessica@example.com";
+    $("#q").value="I'm a first-timer. How long does it last?";
+    [].forEach.call($("#treat").children,function(c){ if(c.textContent==="Botox / Injectables")c.click(); });
+    [].forEach.call($("#win").children,function(c){ if(c.textContent.indexOf("After work")===0)c.click(); });
+  });
+  $("#f").addEventListener("submit",function(ev){
+    ev.preventDefault(); var err=$("#err"); err.textContent="";
+    var name=$("#name").value.trim(),phone=$("#phone").value.trim(),email=$("#email").value.trim(),q=$("#q").value.trim().slice(0,300);
+    if(!state.treat){err.textContent="Please pick a treatment.";return;}
+    if(!state.win){err.textContent="Please pick a time window.";return;}
+    if(name.length<2){err.textContent="Please enter your name.";return;}
+    if(phone.replace(/\D/g,"").length<10){err.textContent="Please enter a valid 10-digit mobile number.";return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent="Please enter a valid email.";return;}
+    var L={name:name,phone:phone,email:email,q:q,treat:state.treat,win:state.win,slot:nextSlot(state.win)};
+    $("#go").disabled=true;
+    var r=$("#reply"); r.hidden=false; r.textContent="";
+    var chat=document.createElement("div"); chat.className="chat"; r.appendChild(chat);
+    if(q){var me=document.createElement("div");me.className="bubble me";me.textContent=q;chat.appendChild(me);}
+    var typing=document.createElement("div");typing.className="bubble bot";typing.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';chat.appendChild(typing);
+    $("#f").style.display="none"; $("#greet").parentNode.style.display="none";
+    addLead(L);
+    setTimeout(function(){
+      typing.textContent="Thanks, "+name.split(" ")[0]+"! "+answer(q,L.treat);
+      var slot=document.createElement("div");slot.className="slot";
+      var b=document.createElement("b");b.textContent="Tentative: "+L.slot.when+" at "+L.slot.time;
+      var sm=document.createElement("small");sm.textContent="Your "+L.treat+" visit is held. We'll confirm by text first thing in the morning. A copy is on its way to "+email+".";
+      slot.appendChild(b);slot.appendChild(sm);chat.appendChild(slot);
+      var again=document.createElement("button");again.className="btn ghost";again.type="button";again.id="again";again.textContent="Try another client";again.style.marginTop="14px";
+      again.addEventListener("click",function(){state.treat="";state.win="";$("#f").reset();[].forEach.call(document.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed","false")});$("#f").style.display="";$("#greet").parentNode.style.display="";r.hidden=true;r.textContent="";$("#go").disabled=false;});
+      r.appendChild(again);
+      if(window.matchMedia("(max-width:900px)").matches){var hint=document.createElement("div");hint.className="err";hint.style.color="#6f8a78";hint.textContent="Now tap “Front-desk feed” above to see what the clinic sees.";r.appendChild(hint);}
+    },1100);
+  });
+})();
+</script>
+</body>
+</html>
